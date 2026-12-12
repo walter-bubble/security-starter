@@ -2,6 +2,7 @@ package com.walter.toolkit.security_starter.security;
 
 import com.walter.toolkit.security_starter.exception.ApiException;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -93,7 +94,10 @@ public class JwtService {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-        } catch (JwtException | IllegalArgumentException e) {
+        } catch (ExpiredJwtException e) { // <--- ADDED: Must come BEFORE JwtException so expired tokens return ERR_TOKEN_EXPIRED
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ERR_TOKEN_EXPIRED", "Access token has expired. Please log in again.");
+        }
+        catch (JwtException | IllegalArgumentException e) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "ERR_BAD_CREDENTIALS", "The provided authentication token is invalid or expired");
         }
     }

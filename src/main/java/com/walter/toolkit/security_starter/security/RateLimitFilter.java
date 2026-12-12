@@ -14,6 +14,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -29,7 +30,7 @@ public class RateLimitFilter extends OncePerRequestFilter{
     @Value("${toolkit.security.rate-limit.trust-proxy:false}")
     private boolean trustProxy;
 
-    @Value("${toolkit.security.rate-limit.paths:/api/auth/login,/api/auth/register,/api/agrovets/apply}")
+    @Value("${toolkit.security.rate-limit.paths:/api/auth/login,/api/auth/register}")
     private List<String> rateLimitedPaths;
 
     public RateLimitFilter(RateLimitProperties rateLimitProperties, HandlerExceptionResolver handlerExceptionResolver) {
@@ -52,17 +53,20 @@ public class RateLimitFilter extends OncePerRequestFilter{
         cleanupExpiredEntries(now);
         //we check the senders ip
         String clientIp = resolveClientIp(request);
-        //check and update callers counter
-        RequestWindow window = requestCounts.compute(clientIp,(ip,existing)->{
-            if(existing == null || now-existing.windowStart()>= rateLimitProperties.windowSecs()){
-                return new RequestWindow(now,1);
+        RequestWindow window = requestCounts.compute(clientIp, (ip, existing) -> {
+            if (existing == null || now - existing.windowStart() >= rateLimitProperties.windowSecs()) {
+                return new RequestWindow(now, 1);
             }
-            return new RequestWindow(existing.windowStart(),existing.count()+1);
+            return new RequestWindow(existing.windowStart(), existing.count() + 1);
         });
 
         //block request if the limit is exceeded
         if(window.count()>rateLimitProperties.maxRequests()){
-            ApiException tooManyRequests = new ApiException(HttpStatus.TOO_MANY_REQUESTS,"ERR-RATE-LIMIT-EXCEEDED","Too many requests. Please try again later.");
+            ApiException tooManyRequests = new ApiException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "ERR_RATE_LIMIT_EXCEEDED",
+                    "Too many requests. Please try again later."
+            );
             handlerExceptionResolver.resolveException(request,response,null,tooManyRequests);
             return;
         }
@@ -74,6 +78,18 @@ public class RateLimitFilter extends OncePerRequestFilter{
         if (now - last >= windowSecs && lastCleanupEpoch.compareAndSet(last, now)) {
             requestCounts.entrySet().removeIf(entry -> now - entry.getValue().windowStart() >= windowSecs);
         }
+    }
+
+    private String resolveRateLimitKey(HttpServletRequest request) {
+        String ip = resolveClientIp(request);
+        String emailHint = request.getHeader("X-User-Email");
+        if (emailHint == null || emailHint.isBlank()) {
+            emailHint = request.getParameter("email");
+        }
+        if (emailHint != null && !emailHint.isBlank()) {
+            return ip + ":" + emailHint.trim().toLowerCase(Locale.ROOT);
+        }
+        return ip;
     }
     private String resolveClientIp(HttpServletRequest request){
         if (trustProxy) {

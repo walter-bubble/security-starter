@@ -19,8 +19,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 public class SecurityToolkitAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(name = "authService")
-    public AuthService authService(AuthenticationManager authenticationManager, JwtService jwtService) {
-        return new AuthService(authenticationManager, jwtService);
+    public AuthService authService(AuthenticationManager authenticationManager, JwtService jwtService,JwtProperties jwtProperties) {
+        return new AuthService(authenticationManager, jwtService,jwtProperties);
     }
 
     @Bean

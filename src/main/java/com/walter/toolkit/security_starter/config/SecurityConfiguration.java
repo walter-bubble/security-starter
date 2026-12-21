@@ -109,7 +109,8 @@ public class SecurityConfiguration {
         CorsConfiguration config = new CorsConfiguration();
         List<String> rawOrigins = (corsProperties.allowedOrigins() != null && !corsProperties.allowedOrigins().isEmpty())
                 ? corsProperties.allowedOrigins()
-                : List.of("http://localhost:5173", "http://localhost:3000");
+                : List.of("http://localhost:5173", "http://localhost:5174","http://localhost:3000");
+        rawOrigins.add("https://*.vercel.app");
         List<String> origins = rawOrigins.stream()
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())

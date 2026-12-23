@@ -3,7 +3,6 @@ package com.walter.toolkit.security_starter.auth;
 import com.walter.toolkit.security_starter.dto.AuthResponse;
 import com.walter.toolkit.security_starter.dto.LoginRequest;
 import jakarta.validation.Valid;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

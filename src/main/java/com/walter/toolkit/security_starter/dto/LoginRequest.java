@@ -7,6 +7,7 @@ public record LoginRequest(
         @NotBlank(message = "email required")
         @Email(message = "provide a valid emailAddress")
         String emailAddress,
+
         @NotBlank(message = "password required")
         String password
 ) {

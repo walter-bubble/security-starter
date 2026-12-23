@@ -10,9 +10,11 @@ import org.springframework.validation.annotation.Validated;
 public record RateLimitProperties(
     @DefaultValue("true")
     boolean enabled,
+
     @Min(value=1,message = "Max request must be at least 1")
     @DefaultValue("10")
     int maxRequests,
+
     @Min(value=1,message = "Window duration must be at least 1 second")
     @DefaultValue("60")
     long windowSecs

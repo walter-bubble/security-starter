@@ -94,7 +94,7 @@ public class JwtService {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-        } catch (ExpiredJwtException e) { // <--- ADDED: Must come BEFORE JwtException so expired tokens return ERR_TOKEN_EXPIRED
+        } catch (ExpiredJwtException e) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "ERR_TOKEN_EXPIRED", "Access token has expired. Please log in again.");
         }
         catch (JwtException | IllegalArgumentException e) {

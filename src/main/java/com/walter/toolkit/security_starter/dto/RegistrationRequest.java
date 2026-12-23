@@ -8,6 +8,7 @@ public record RegistrationRequest(
         @NotBlank(message ="Full Name  required")
         @Size(min=7,message = "name to short")
         String fullName,
+
         @NotBlank(message = "Email is required!")
         @Email(message = "please provide a valid emailAddress")
         @Size(max = 254, message = "emailAddress is to long")
